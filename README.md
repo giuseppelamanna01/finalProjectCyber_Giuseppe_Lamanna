@@ -59,3 +59,13 @@ Supponiamo che ci sia una misconfiguration a livello di CORS (config/cors.php) c
 ### Mitigazione
 Creare un meccanismo che filtri il testo prima di salvarlo e per essere sicuri anche in fase di visualizzazione dell'articolo.
 
+
+
+Paper svolgimento
+Scenario 1: La rotta di login non aveva nessun limite di tentativi, per cui un attaccante poteva provare migliaia di password in automatico (brute force) senza mai essere bloccato. Quindi ho aggiunto un throttle alla rotta di login in web.php, così facendo in modo che il server risponda con il 429 Too Many Requests
+
+
+Scenario 2: Effettuate modifiche delle 3 rotte da get a patch, dato che erano senza il @csrf, quindi un admin loggato poteva essere ingannato a cliccare su un link malevolo per far diventare admin un attacker. Inoltre, nel file blade ho commentato i link 'a href' e decommentato poi i form contenenti @csrf e @method('PATCH')
+
+
+Scenario 3: 
