@@ -4,6 +4,7 @@ namespace App\Services;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
+use Illuminate\Support\Facades\Auth;
 
 class HttpService
 {
@@ -21,6 +22,13 @@ class HttpService
     public function getRequest($url)
     {
         $parsedUrl = parse_url($url);
+
+        // Anche se il dominio è permesso, internal.finance solo per admin
+        if (isset($parsedUrl['host']) && $parsedUrl['host'] === 'internal.finance') {
+            if (!Auth::check() || !Auth::user()->is_admin) {
+                return 'Accesso negato: solo admin può accedere a internal.finance';
+            }
+        }
 
         // Validate protocol
         if (!in_array($parsedUrl['scheme'], $this->allowedProtocols)) {
