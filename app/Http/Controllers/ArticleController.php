@@ -76,6 +76,8 @@ class ArticleController extends Controller implements HasMiddleware
             $article->tags()->attach($newTag);
         }
 
+        Log::info('Articolo creato', ['user_id' => Auth::id(), 'article_id' => $article->id, 'title' => $article->title, 'ip' => request()->ip()]);
+
         return redirect(route('homepage'))->with('message', 'Articolo creato con successo');
     }
 
@@ -143,6 +145,7 @@ class ArticleController extends Controller implements HasMiddleware
         }
         $article->tags()->sync($newTags);
 
+        Log::info('Articolo modificato', ['user_id' => Auth::id(), 'article_id' => $article->id, 'title' => $article->title, 'ip' => request()->ip()]);
         return redirect(route('writer.dashboard'))->with('message', 'Articolo modificato con successo');
     }
 
@@ -155,7 +158,7 @@ class ArticleController extends Controller implements HasMiddleware
             $article->tags()->detach($tag);
         }
         $article->delete();
-        
+        Log::warning('Articolo eliminato', ['user_id' => Auth::id(), 'article_id' => $article->id, 'title' => $article->title, 'ip' => request()->ip()]);
         return redirect()->back()->with('message', 'Articolo cancellato con successo');
     }
 

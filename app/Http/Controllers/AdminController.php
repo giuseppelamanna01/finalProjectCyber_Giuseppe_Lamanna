@@ -57,21 +57,21 @@ class AdminController extends Controller
     public function setAdmin(User $user){
         $user->is_admin = true;
         $user->save();
-
+        Log::warning('Cambio ruolo: admin assegnato', ['admin_id' => Auth::id(), 'target_user_id' => $user->id, 'target_email' => $user->email, 'ip' => request()->ip()]);
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now administrator");
     }
 
     public function setRevisor(User $user){
         $user->is_revisor = true;
         $user->save();
-
+        Log::warning('Cambio ruolo: revisor assegnato', ['admin_id' => Auth::id(), 'target_user_id' => $user->id, 'target_email' => $user->email, 'ip' => request()->ip()]);
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now revisor");
     }
 
     public function setWriter(User $user){
         $user->is_writer = true;
         $user->save();
-
+        Log::warning('Cambio ruolo: writer assegnato', ['admin_id' => Auth::id(), 'target_user_id' => $user->id, 'target_email' => $user->email, 'ip' => request()->ip()]);
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now writer");
     }
 

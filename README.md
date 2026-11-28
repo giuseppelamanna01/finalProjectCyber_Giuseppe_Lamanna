@@ -68,4 +68,9 @@ Scenario 1: La rotta di login non aveva nessun limite di tentativi, per cui un a
 Scenario 2: Effettuate modifiche delle 3 rotte da get a patch, dato che erano senza il @csrf, quindi un admin loggato poteva essere ingannato a cliccare su un link malevolo per far diventare admin un attacker. Inoltre, nel file blade ho commentato i link 'a href' e decommentato poi i form contenenti @csrf e @method('PATCH')
 
 
-Scenario 3: 
+Scenario 3: Il sito non registrava le operazioni critiche, quindi non era possibile risalire a chi aveva fatto cosa. Ho aggiunto i log con Log::info() e Log::warning() in storage/logs/laravel.log per:
+login riuscito/fallito, registrazione e logout (tramite eventi Login, Failed, Registered, Logout in AppServiceProvider), creazione/modifica/eliminazione articoli in ArticleController e cambio ruolo in AdminController.
+Ogni log salva user_id, IP e data/ora. Ora ogni azione critica è tracciabile, garantendo accountability e non-repudiation.
+
+
+Scenario 4:
