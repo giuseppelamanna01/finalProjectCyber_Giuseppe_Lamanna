@@ -63,6 +63,7 @@ Creare un meccanismo che filtri il testo prima di salvarlo e per essere sicuri a
 
 Paper svolgimento
 Scenario 1: La rotta di login non aveva nessun limite di tentativi, per cui un attaccante poteva provare migliaia di password in automatico (brute force) senza mai essere bloccato. Quindi ho aggiunto un throttle alla rotta di login in web.php, così facendo in modo che il server risponda con il 429 Too Many Requests
+![Login bloccato dopo 5 tentativi](screenshot/manyrequests.png)
 
 
 Scenario 2: Effettuate modifiche delle 3 rotte da get a patch, dato che erano senza il @csrf, quindi un admin loggato poteva essere ingannato a cliccare su un link malevolo per far diventare admin un attacker. Inoltre, nel file blade ho commentato i link 'a href' e decommentato poi i form contenenti @csrf e @method('PATCH')
@@ -87,3 +88,9 @@ Ora il payload viene salvato come testo innocuo e non viene più eseguito.
 
 
 Scenario 6:
+Nel modello User.php il $fillable conteneva anche is_admin, is_revisor e is_writer. Un attaccante poteva modificare il form del profilo con gli strumenti del browser e aggiungere is_admin=1, ottenendo privilegi di amministratore.
+Per la mitigazione, in $fillable ho lasciato solo i campi gestiti dal form profilo, ovvero name, email e password. Ho creato la pagina profilo con ProfileController + profile.blade.php, e nell'update() leggo solo quei 3 campi con assegnazione diretta, mai $request->all(). I cambi di ruolo restano solo in AdminController con assegnazione diretta ($user->is_admin = true; $user->save()), quindi non sono più raggiungibili dall'utente.
+Ora il campo is_admin=1 iniettato viene ignorato.
+
+
+
