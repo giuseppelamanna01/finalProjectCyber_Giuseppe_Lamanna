@@ -53,10 +53,15 @@ class ArticleController extends Controller implements HasMiddleware
             'tags' => 'required'
         ]);
 
+        // Mitigazione XSS - filtra il body prima di salvarlo
+        $cleanBody = strip_tags($request->body, '<p><br><b><strong><i><em><u><ul><ol><li><a><h1><h2><h3><h4>');
+        $cleanBody = preg_replace('/on\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $cleanBody);
+        $cleanBody = preg_replace('/javascript\s*:/i', '', $cleanBody);
+
         $article = Article::create([
             'title' => $request->title,
             'subtitle' => $request->subtitle,
-            'body' => $request->body,
+            'body' => $cleanBody,
             'image' => $request->file('image')->store('public/images'),
             'category_id' => $request->category,
             'user_id' => Auth::user()->id,
@@ -114,10 +119,15 @@ class ArticleController extends Controller implements HasMiddleware
             'tags' => 'required'
         ]);
 
+        // Mitigazione XSS - filtra il body prima di salvarlo
+        $cleanBody = strip_tags($request->body, '<p><br><b><strong><i><em><u><ul><ol><li><a><h1><h2><h3><h4>');
+        $cleanBody = preg_replace('/on\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $cleanBody);
+        $cleanBody = preg_replace('/javascript\s*:/i', '', $cleanBody);
+
         $article->update([
             'title' => $request->title,
             'subtitle' => $request->subtitle,
-            'body' => $request->body,
+            'body' => $cleanBody,
             'category_id' => $request->category,
             'slug' => Str::slug($request->title),
         ]);

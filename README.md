@@ -76,3 +76,14 @@ Ogni log salva user_id, IP e data/ora. Ora ogni azione critica è tracciabile, g
 Scenario 4:
 Il parametro dell'URL delle news arrivava dal frontend, quindi un utente poteva modificarlo con 'Ispeziona elemento' e far fare al server una richiesta a internal.finance:8001/user-data.php, ottenendo dati interni non accessibili. Quindi, in LatestNews.php ho rimodellato la funzionalità, la select ora invia solo una chiave (italia, usa) e l'URL vero viene scelto dal server da una mappa di URL consentiti, con validazione dell'input. In HttpService.php ho mantenuto la whitelist di domini e protocolli e ho aggiunto il controllo sui ruoli: anche se internal.finance è permesso, la richiesta viene eseguita solo se l'utente è admin, un writer (ruolo dell'attaccante) viene bloccato.
 Ora un utente malintenzionato non può più modificare l'URL né accedere a servizi interni.
+
+
+Scenario 5:
+Il campo body dell'articolo veniva salvato senza filtri e visualizzato con {!! $article->body !!}, quindi un attaccante con Burp poteva effettuare il bypass e iniettare il:
+<!-- <script>alert('hacked')</script> -->,
+che veniva eseguito a ogni visita dell'articolo.
+Per la mitigazione, in ArticleController.php, sia in store() che in update(), filtro il testo prima di salvarlo con strip_tags consentendo solo tag sicuri (p, b, i, ul, li, a, h1-h4 ecc.) e rimuovendo event handler (onerror, onclick). In show.blade.php ho sostituito {!! !!} con {{ }}, così Blade fa l'escape in visualizzazione.
+Ora il payload viene salvato come testo innocuo e non viene più eseguito.
+
+
+Scenario 6:
